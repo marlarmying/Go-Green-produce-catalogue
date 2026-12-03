@@ -1,143 +1,131 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Go Green | Produce Catalogue</title>
-
-  <meta name="description" content="Explore Go Green Fresh Market product catalogue.">
-
+  <meta name="description" content="Explore Go Green Fresh Market product catalogue and daily prices.">
+  <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
 </head>
-
 <body>
-
-  <!-- HEADER -->
-  <header class="header">
+  <header class="site-header">
     <div class="header-inner">
-      <a href="./index.html" class="brand">
-        <img
-  src="logo.png"
-  alt="Go Green Fruits & Vegetables"
-  class="site-logo"
->
+      <a href="./index.html" class="brand" aria-label="Go Green home">
+        <img src="./logo.png" alt="Go Green Fresh Market" class="site-logo">
       </a>
-
       <span class="header-label">Produce Catalogue</span>
+    </div>
+    <div class="sticky-search">
+      <div class="search-inner">
+        <label class="search-wrapper" for="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input type="search" id="search" class="search"
+            placeholder="Search product name or SKU..." autocomplete="off">
+          <button type="button" class="clear-search" id="clearSearch" aria-label="Clear search" hidden>&times;</button>
+        </label>
+        <label class="filter-wrapper" for="categoryFilter">
+          <span class="sr-only">Filter by category</span>
+          <select id="categoryFilter" class="category-filter">
+            <option value="all">All Categories</option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-content">
-      <span class="eyebrow">FRESH & QUALITY</span>
-
-      <h1>Explore Our Products</h1>
-
-      <p>
-        Discover fresh products for your everyday needs.
-      </p>
-
-      <!-- SEARCH -->
-      <div class="search-wrapper">
-        <span class="search-icon">⌕</span>
-
-        <input
-          type="search"
-          id="search"
-          class="search"
-          placeholder="Search product name or SKI code..."
-          autocomplete="off"
-        >
+  <main>
+    <section class="promotion-section" aria-label="Promotions">
+      <div class="promotion-slider" id="promotionSlider">
+        <div class="slider-track" id="sliderTrack">
+          <div class="slide">
+            <img src="./assets/banners/banner-01.jpg" alt="Go Green promotion 1">
+          </div>
+          <div class="slide">
+            <img src="./assets/banners/banner-02.jpg" alt="Go Green promotion 2">
+          </div>
+          <div class="slide">
+            <img src="./assets/banners/banner-03.jpg" alt="Go Green promotion 3">
+          </div>
+        </div>
+        <button type="button" class="slider-arrow slider-prev" id="prevSlide" aria-label="Previous banner">&#10094;</button>
+        <button type="button" class="slider-arrow slider-next" id="nextSlide" aria-label="Next banner">&#10095;</button>
+        <div class="slider-dots" id="sliderDots" aria-label="Choose promotion banner">
+          <button type="button" class="slider-dot active" data-slide="0" aria-label="Show banner 1"></button>
+          <button type="button" class="slider-dot" data-slide="1" aria-label="Show banner 2"></button>
+          <button type="button" class="slider-dot" data-slide="2" aria-label="Show banner 3"></button>
+        </div>
       </div>
-
-      <!-- CATEGORY -->
-      <div class="filter-wrapper">
-        <select
-          id="categoryFilter"
-          class="category-filter"
-        >
-          <option value="all">All Categories</option>
-        </select>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- PRODUCTS -->
-  <main class="main-content">
-
-    <div class="section-heading">
-      <div>
-        <h2>Our Products</h2>
-        <p>Explore our product collection.</p>
-      </div>
-
-      <span id="productCount" class="product-count">
-        0 Products
-      </span>
-    </div>
-
-    <section
-      class="products"
-      id="products"
-      aria-live="polite"
-    >
-      <p class="loading">Loading products...</p>
     </section>
 
+    <section class="contact-section" aria-label="Contact Go Green">
+      <div class="contact-inner">
+        <div class="contact-copy">
+          <span class="eyebrow">WE ARE HERE TO HELP</span>
+          <h1>Stay Connected with Go Green</h1>
+          <p>Follow our updates or contact us for more information.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="contact-link facebook-link" id="facebookLink" href="#" target="_blank" rel="noopener" aria-label="Facebook">
+            <span class="contact-icon">f</span><span>Facebook</span>
+          </a>
+          <a class="contact-link tiktok-link" id="tiktokLink" href="#" target="_blank" rel="noopener" aria-label="TikTok">
+            <span class="contact-icon">♪</span><span>TikTok</span>
+          </a>
+          <a class="contact-link phone-link" id="phoneLink" href="#" aria-label="Call Go Green">
+            <span class="contact-icon">☎</span><span>Call Us</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="highlight-section" id="highlightSection" hidden>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">GO GREEN PICKS</span>
+          <h2>Highlight Products</h2>
+          <p>Selected products from our collection.</p>
+        </div>
+      </div>
+      <section class="products highlight-products" id="highlightProducts" aria-live="polite"></section>
+    </section>
+
+    <section class="main-content" id="catalogue">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">FRESH & QUALITY</span>
+          <h2>Our Products</h2>
+          <p>Explore our product collection.</p>
+        </div>
+        <span id="productCount" class="product-count">Loading...</span>
+      </div>
+      <section class="products" id="products" aria-live="polite">
+        <p class="loading">Loading products...</p>
+      </section>
+    </section>
   </main>
 
-  <!-- PRODUCT DETAIL MODAL -->
-  <div
-    class="modal"
-    id="productModal"
-    aria-hidden="true"
-  >
-
-    <div class="modal-content">
-
-      <button
-        type="button"
-        class="modal-close"
-        id="closeModal"
-        aria-label="Close"
-      >
-        &times;
-      </button>
-
+  <div class="modal" id="productModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalName">
+      <button type="button" class="modal-close" id="closeModal" aria-label="Close">&times;</button>
       <div class="modal-image-wrapper">
-        <img
-          id="modalImage"
-          src=""
-          alt="Product Image"
-        >
+        <img id="modalImage" src="" alt="Product image">
       </div>
-
       <div class="modal-info">
-
         <span class="modal-category" id="modalCategory"></span>
-
         <h2 id="modalName"></h2>
-
         <p class="modal-code" id="modalCode"></p>
-
         <div class="modal-price" id="modalPrice"></div>
-
       </div>
-
     </div>
-
   </div>
 
-  <!-- FOOTER -->
   <footer class="footer">
+    <img src="./logo.png" alt="Go Green" class="footer-logo">
     <p>Go Green Fresh Market</p>
     <span>Your Trusted Fresh Market since 2015</span>
+    <small>Go Fresh, Go Green</small>
   </footer>
-
 </body>
 </html>
