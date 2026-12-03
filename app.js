@@ -45,6 +45,10 @@ async function loadProducts() {
     }
 
     const data = await response.json();
+    console.log(
+  "Image test:",
+  data.find(product => product.ski === "1000040000020")
+);
 
     if (!Array.isArray(data)) {
       throw new Error("Invalid product data format");
