@@ -1,295 +1,537 @@
+document.addEventListener("DOMContentLoaded", () => {
+  // =========================
+  // SITE SETTINGS
+  // =========================
+  const SITE_SETTINGS = {
+    apiUrl: "https://script.google.com/macros/s/AKfycbxhKnvCYr-pN35nHuFVnhh8OgN3v0zf3StE5hbANItEszq5dHlVRHOgfzFTHlr2FbXFaQ/exec",
+    slideInterval: 5000,
 
-document.addEventListener("DOMContentLoaded", function () {
+    // Highlight Products အတွက် SKU ၆ ခု ဖြည့်ရန်
+    highlightSKUs: [],
+
+    // Contact Links ဖြည့်ရန်
+    facebookUrl: "",
+    tiktokUrl: "",
+    phoneNumber: ""
+  };
 
   // =========================
   // ELEMENTS
   // =========================
-
   const searchInput = document.getElementById("search");
+  const clearSearch = document.getElementById("clearSearch");
   const categoryFilter = document.getElementById("categoryFilter");
   const productsContainer = document.getElementById("products");
   const productCount = document.getElementById("productCount");
 
   const modal = document.getElementById("productModal");
   const closeModal = document.getElementById("closeModal");
-
   const modalImage = document.getElementById("modalImage");
   const modalName = document.getElementById("modalName");
   const modalCode = document.getElementById("modalCode");
   const modalCategory = document.getElementById("modalCategory");
   const modalPrice = document.getElementById("modalPrice");
 
+  const highlightSection = document.getElementById("highlightSection");
+  const highlightProducts = document.getElementById("highlightProducts");
+
   let allProducts = [];
-
-  const API_URL = "https://script.google.com/macros/s/AKfycbxhKnvCYr-pN35nHuFVnhh8OgN3v0zf3StE5hbANItEszq5dHlVRHOgfzFTHlr2FbXFaQ/exec";
+  let currentSlide = 0;
+  let slideTimer = null;
 
   // =========================
-  // FORMAT PRICE
+  // HELPERS
   // =========================
+  const getSKU = product =>
+    String(product.ski ?? product.sku ?? product.SKU ?? "").trim();
+
+  const getName = product =>
+    String(
+      product.name ??
+      product.productName ??
+      product.ProductName ??
+      "Unnamed Product"
+    );
+
+  const getImage = product =>
+    String(
+      product.image ??
+      product.imageUrl ??
+      product.photo ??
+      product.Image ??
+      ""
+    ).trim();
+
+  const getCategory = product =>
+    String(product.category ?? product.Category ?? "Uncategorized");
 
   function formatPrice(price) {
-    return Number(price || 0).toLocaleString("en-US") + " Ks";
+    const amount = Number(
+      String(price ?? "0").replace(/,/g, "")
+    );
+
+    return (
+      (Number.isFinite(amount) ? amount : 0)
+        .toLocaleString("en-US") + " Ks"
+    );
+  }
+
+  function setProductImage(img, product) {
+    const imageUrl = getImage(product);
+
+    img.src = imageUrl ||
+      "https://placehold.co/600x420?text=Go+Green";
+
+    img.alt = getName(product);
+    img.loading = "lazy";
+
+    img.onerror = () => {
+      img.onerror = null;
+      img.src =
+        "https://placehold.co/600x420?text=Image+Unavailable";
+    };
+  }
+
+  // =========================
+  // PROMOTION SLIDER
+  // =========================
+  function initSlider() {
+    const track = document.getElementById("sliderTrack");
+    const dotsContainer = document.getElementById("sliderDots");
+
+    const slides = track
+      ? Array.from(track.querySelectorAll(".slide"))
+      : [];
+
+    const dots = dotsContainer
+      ? Array.from(
+          dotsContainer.querySelectorAll(".slider-dot")
+        )
+      : [];
+
+    if (!track || slides.length < 2) return;
+
+    function showSlide(index) {
+      currentSlide = (index + slides.length) % slides.length;
+
+      track.style.transform =
+        `translateX(-${currentSlide * 100}%)`;
+
+      dots.forEach((dot, i) => {
+        dot.classList.toggle(
+          "active",
+          i === currentSlide
+        );
+
+        dot.setAttribute(
+          "aria-current",
+          i === currentSlide ? "true" : "false"
+        );
+      });
+    }
+
+    function restartTimer() {
+      if (slideTimer) clearInterval(slideTimer);
+
+      slideTimer = setInterval(() => {
+        showSlide(currentSlide + 1);
+      }, SITE_SETTINGS.slideInterval);
+    }
+
+    document
+      .getElementById("prevSlide")
+      ?.addEventListener("click", () => {
+        showSlide(currentSlide - 1);
+        restartTimer();
+      });
+
+    document
+      .getElementById("nextSlide")
+      ?.addEventListener("click", () => {
+        showSlide(currentSlide + 1);
+        restartTimer();
+      });
+
+    dots.forEach(dot => {
+      dot.addEventListener("click", () => {
+        showSlide(Number(dot.dataset.slide || 0));
+        restartTimer();
+      });
+    });
+
+    const slider =
+      document.getElementById("promotionSlider");
+
+    slider?.addEventListener("mouseenter", () => {
+      if (slideTimer) clearInterval(slideTimer);
+    });
+
+    slider?.addEventListener("mouseleave", restartTimer);
+
+    showSlide(0);
+    restartTimer();
+  }
+
+  // =========================
+  // CONTACT LINKS
+  // =========================
+  function initContactLinks() {
+    const facebook =
+      document.getElementById("facebookLink");
+
+    const tiktok =
+      document.getElementById("tiktokLink");
+
+    const phone =
+      document.getElementById("phoneLink");
+
+    if (SITE_SETTINGS.facebookUrl && facebook) {
+      facebook.href = SITE_SETTINGS.facebookUrl;
+    } else if (facebook) {
+      facebook.hidden = true;
+    }
+
+    if (SITE_SETTINGS.tiktokUrl && tiktok) {
+      tiktok.href = SITE_SETTINGS.tiktokUrl;
+    } else if (tiktok) {
+      tiktok.hidden = true;
+    }
+
+    const phoneDigits =
+      SITE_SETTINGS.phoneNumber.replace(/[^\d+]/g, "");
+
+    if (phoneDigits && phone) {
+      phone.href = `tel:${phoneDigits}`;
+    } else if (phone) {
+      phone.hidden = true;
+    }
   }
 
   // =========================
   // LOAD PRODUCTS
   // =========================
+  async function loadProducts() {
+    try {
+      const response = await fetch(
+        SITE_SETTINGS.apiUrl,
+        { cache: "no-store" }
+      );
 
+      if (!response.ok) {
+        throw new Error(
+          `API request failed: ${response.status}`
+        );
+      }
 
-async function loadProducts() {
-  try {
-    const response = await fetch(API_URL);
+      const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error("Unable to load Google Sheets API");
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid product data format");
+      }
+
+      allProducts = data;
+
+      loadCategories();
+      renderHighlights();
+      filterProducts();
+
+    } catch (error) {
+      console.error("Product Loading Error:", error);
+
+      if (productsContainer) {
+        productsContainer.innerHTML = `
+          <p class="error-message">
+            Unable to load products. Please refresh the page.
+          </p>
+        `;
+      }
+
+      if (productCount) {
+        productCount.textContent = "Products unavailable";
+      }
     }
-
-    const data = await response.json();
-    console.log(
-  "Image test:",
-  data.find(product => product.ski === "1000040000020")
-);
-
-    if (!Array.isArray(data)) {
-      throw new Error("Invalid product data format");
-    }
-
-    allProducts = data;
-
-    loadCategories();
-    filterProducts();
-
-  } catch (error) {
-    console.error("Product Loading Error:", error);
-
-    productsContainer.innerHTML = `
-      <p class="error-message">
-        Unable to load products. Please refresh the page.
-      </p>
-    `;
   }
-}
 
   // =========================
   // LOAD CATEGORIES
   // =========================
-
   function loadCategories() {
+    if (!categoryFilter) return;
 
     const categories = [
       ...new Set(
         allProducts
-          .map(product => product.category)
-          .filter(Boolean)
+          .map(getCategory)
+          .filter(
+            category =>
+              category &&
+              category !== "Uncategorized"
+          )
       )
     ].sort();
 
     categoryFilter.innerHTML =
       '<option value="all">All Categories</option>';
 
-    categories.forEach(function (category) {
-
+    categories.forEach(category => {
       const option = document.createElement("option");
 
       option.value = category;
       option.textContent = category;
 
       categoryFilter.appendChild(option);
-
     });
-
   }
 
   // =========================
   // FILTER PRODUCTS
   // =========================
-
   function filterProducts() {
+    if (!productsContainer) return;
 
-    const keyword = searchInput.value
-      .toLowerCase()
-      .trim();
+    const keyword = String(
+      searchInput?.value || ""
+    ).toLowerCase().trim();
 
-    const selectedCategory = categoryFilter.value;
+    const selectedCategory =
+      categoryFilter?.value || "all";
 
-    const filteredProducts = allProducts.filter(function (product) {
+    const filteredProducts = allProducts.filter(product => {
+      const name = getName(product).toLowerCase();
+      const sku = getSKU(product).toLowerCase();
 
-      const name = String(product.name || "").toLowerCase();
-
-      const ski = String(product.ski || "").toLowerCase();
-
-      const category = String(product.category || "").toLowerCase();
+      const category =
+        getCategory(product).toLowerCase();
 
       const matchesSearch =
         name.includes(keyword) ||
-        ski.includes(keyword) ||
+        sku.includes(keyword) ||
         category.includes(keyword);
 
       const matchesCategory =
         selectedCategory === "all" ||
-        product.category === selectedCategory;
+        getCategory(product) === selectedCategory;
 
       return matchesSearch && matchesCategory;
-
     });
 
     displayProducts(filteredProducts);
 
+    if (clearSearch) {
+      clearSearch.hidden = !keyword;
+    }
+  }
+
+  // =========================
+  // PRODUCT CARD
+  // =========================
+  function createProductCard(product) {
+    const card = document.createElement("article");
+
+    card.className = "product";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+
+    card.setAttribute(
+      "aria-label",
+      "View " + getName(product)
+    );
+
+    const image = document.createElement("img");
+    setProductImage(image, product);
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const name = document.createElement("h3");
+    name.textContent = getName(product);
+
+    const code = document.createElement("div");
+    code.className = "code";
+    code.textContent =
+      "SKU: " + (getSKU(product) || "-");
+
+    const price = document.createElement("div");
+    price.className = "price";
+
+    price.textContent = formatPrice(
+      product.price ?? product.Price
+    );
+
+    info.append(name, code, price);
+    card.append(image, info);
+
+    card.addEventListener("click", () => {
+      openProductDetail(product);
+    });
+
+    card.addEventListener("keydown", event => {
+      if (
+        event.key === "Enter" ||
+        event.key === " "
+      ) {
+        event.preventDefault();
+        openProductDetail(product);
+      }
+    });
+
+    return card;
   }
 
   // =========================
   // DISPLAY PRODUCTS
   // =========================
-
   function displayProducts(products) {
-
     productsContainer.innerHTML = "";
 
-    productCount.textContent =
-      products.length + (products.length === 1 ? " Product" : " Products");
+    if (productCount) {
+      productCount.textContent =
+        products.length +
+        (products.length === 1
+          ? " Product"
+          : " Products");
+    }
 
     if (products.length === 0) {
-
       const message = document.createElement("p");
 
       message.className = "no-products";
       message.textContent = "No Products Found";
 
       productsContainer.appendChild(message);
-
       return;
     }
 
-    products.forEach(function (product) {
-
-      const card = document.createElement("article");
-      card.className = "product";
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-label", "View " + product.name);
-
-      const image = document.createElement("img");
-
-      image.src = product.image || "https://placehold.co/500x350?text=Go+Green";
-      image.alt = product.name || "Product";
-      image.loading = "lazy";
-
-      image.onerror = function () {
-        this.src = "https://placehold.co/500x350?text=Image+Unavailable";
-      };
-
-      const info = document.createElement("div");
-      info.className = "info";
-
-      const name = document.createElement("h3");
-      name.textContent = product.name || "Unnamed Product";
-
-      const code = document.createElement("div");
-      code.className = "code";
-      code.textContent = "SKI: " + (product.ski || "-");
-
-      const price = document.createElement("div");
-      price.className = "price";
-      price.textContent = formatPrice(product.price);
-
-      info.append(name, code, price);
-
-      card.append(image, info);
-
-      card.addEventListener("click", function () {
-        openProductDetail(product);
-      });
-
-      card.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openProductDetail(product);
-        }
-      });
-
-      productsContainer.appendChild(card);
-
+    products.forEach(product => {
+      productsContainer.appendChild(
+        createProductCard(product)
+      );
     });
-
   }
 
   // =========================
-  // OPEN PRODUCT DETAIL
+  // HIGHLIGHT PRODUCTS
   // =========================
+  function renderHighlights() {
+    if (!highlightSection || !highlightProducts) {
+      return;
+    }
 
+    const selectedSKUs =
+      SITE_SETTINGS.highlightSKUs
+        .map(sku => String(sku).trim())
+        .filter(Boolean)
+        .slice(0, 6);
+
+    const selectedProducts = selectedSKUs
+      .map(sku =>
+        allProducts.find(
+          product => getSKU(product) === sku
+        )
+      )
+      .filter(Boolean);
+
+    if (selectedProducts.length === 0) {
+      highlightSection.hidden = true;
+      return;
+    }
+
+    highlightSection.hidden = false;
+    highlightProducts.innerHTML = "";
+
+    selectedProducts.forEach(product => {
+      highlightProducts.appendChild(
+        createProductCard(product)
+      );
+    });
+  }
+
+  // =========================
+  // PRODUCT DETAIL MODAL
+  // =========================
   function openProductDetail(product) {
+    if (!modal) return;
 
-    modalImage.src =
-      product.image || "https://placehold.co/500x350?text=Go+Green";
+    if (modalImage) {
+      setProductImage(modalImage, product);
+    }
 
-    modalImage.alt = product.name || "Product";
+    if (modalName) {
+      modalName.textContent = getName(product);
+    }
 
-    modalImage.onerror = function () {
-      this.src = "https://placehold.co/500x350?text=Image+Unavailable";
-    };
+    if (modalCode) {
+      modalCode.textContent =
+        "SKU Code: " + (getSKU(product) || "-");
+    }
 
-    modalName.textContent = product.name || "Unnamed Product";
+    if (modalCategory) {
+      modalCategory.textContent = getCategory(product);
+    }
 
-    modalCode.textContent = "SKI Code: " + (product.ski || "-");
-
-    modalCategory.textContent = product.category || "Uncategorized";
-
-    modalPrice.textContent = formatPrice(product.price);
+    if (modalPrice) {
+      modalPrice.textContent = formatPrice(
+        product.price ?? product.Price
+      );
+    }
 
     modal.classList.add("active");
-
     modal.setAttribute("aria-hidden", "false");
 
     document.body.style.overflow = "hidden";
 
-    closeModal.focus();
-
+    closeModal?.focus();
   }
 
-  // =========================
-  // CLOSE MODAL
-  // =========================
-
   function hideModal() {
+    if (!modal) return;
 
     modal.classList.remove("active");
-
     modal.setAttribute("aria-hidden", "true");
 
     document.body.style.overflow = "";
-
   }
 
-  closeModal.addEventListener("click", hideModal);
+  closeModal?.addEventListener("click", hideModal);
 
-  modal.addEventListener("click", function (event) {
-
+  modal?.addEventListener("click", event => {
     if (event.target === modal) {
       hideModal();
     }
-
   });
 
-  document.addEventListener("keydown", function (event) {
-
-    if (event.key === "Escape" && modal.classList.contains("active")) {
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      modal?.classList.contains("active")
+    ) {
       hideModal();
     }
-
   });
 
   // =========================
-  // EVENT LISTENERS
+  // EVENT LISTENERS & START
   // =========================
+  searchInput?.addEventListener(
+    "input",
+    filterProducts
+  );
 
-  searchInput.addEventListener("input", filterProducts);
+  categoryFilter?.addEventListener(
+    "change",
+    filterProducts
+  );
 
-  categoryFilter.addEventListener("change", filterProducts);
+  clearSearch?.addEventListener("click", () => {
+    if (searchInput) {
+      searchInput.value = "";
+    }
 
-  // =========================
-  // START APPLICATION
-  // =========================
+    filterProducts();
+    searchInput?.focus();
+  });
 
+  initSlider();
+  initContactLinks();
   loadProducts();
-
 });
