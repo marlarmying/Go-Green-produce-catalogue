@@ -21,6 +21,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let allProducts = [];
 
+  const API_URL = "https://script.google.com/macros/s/AKfycbyTam-ZPMOylZCaRqLgiZIu8ECARDuVczcp43WKAdbJN-ckI3s1AykWCHcBm-sJwlia4Q/exec";
+
   // =========================
   // FORMAT PRICE
   // =========================
@@ -37,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
 
-      const response = await fetch("./products.json");
+     const response = await fetch(API_URL);
 
       if (!response.ok) {
         throw new Error("Unable to load products.json");
