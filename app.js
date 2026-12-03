@@ -35,40 +35,36 @@ document.addEventListener("DOMContentLoaded", function () {
   // LOAD PRODUCTS
   // =========================
 
-  async function loadProducts() {
 
-    try {
+async function loadProducts() {
+  try {
+    const response = await fetch(API_URL);
 
-     const response = await fetch(API_URL);
-
-      if (!response.ok) {
-        throw new Error("Unable to load products.json");
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid product data format");
-      }
-
-      allProducts = data;
-
-      loadCategories();
-      filterProducts();
-
-    } catch (error) {
-
-      console.error("Product Loading Error:", error);
-
-      productsContainer.innerHTML = `
-        <p class="error-message">
-          Unable to load products. Please refresh the page.
-        </p>
-      `;
-
+    if (!response.ok) {
+      throw new Error("Unable to load Google Sheets API");
     }
 
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid product data format");
+    }
+
+    allProducts = data;
+
+    loadCategories();
+    filterProducts();
+
+  } catch (error) {
+    console.error("Product Loading Error:", error);
+
+    productsContainer.innerHTML = `
+      <p class="error-message">
+        Unable to load products. Please refresh the page.
+      </p>
+    `;
   }
+}
 
   // =========================
   // LOAD CATEGORIES
