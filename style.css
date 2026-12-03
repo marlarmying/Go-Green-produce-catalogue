@@ -98,3 +98,21 @@ footer {
   color: #77847a;
   font-size: 13px;
 }
+
+.category-filter {
+  width: 100%;
+  max-width: 400px;
+  padding: 12px 15px;
+  margin-top: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  color: #333;
+  cursor: pointer;
+  outline: none;
+}
+
+.category-filter:focus {
+  border-color: #3b8d45;
+}
