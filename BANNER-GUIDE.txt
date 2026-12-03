@@ -1,0 +1,9 @@
+Replace these three image files with your own Go Green promotion banners:
+- banner-01.jpg
+- banner-02.jpg
+- banner-03.jpg
+
+Recommended image size: 900 x 603 px.
+Keep the filenames unchanged. The website slider will rotate every 5 seconds.
+If your original images are PNG, either export them as JPG with these filenames,
+or update the three paths in SITE_SETTINGS inside app.js.
