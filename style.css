@@ -423,3 +423,17 @@ select {
     font-size: 12px;
   }
 }
+
+.site-logo {
+  height: 70px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .site-logo {
+    height: 52px;
+  }
+}
