@@ -1,1 +1,20 @@
 
+[
+  {
+    "id": 1,
+    "name": "Kiwi Green 6pcs",
+    "ski": "1000040000338",
+    "price": 58000,
+    "category": "Fresh Fruits",
+    "image": "https://placehold.co/500x350?text=Kiwi+Green"
+  },
+  {
+    "id": 2,
+    "name": "Kiwi Red 6's Box",
+    "ski": "1000040000404",
+    "price": 33000,
+    "category": "Fresh Fruits",
+    "image": "https://placehold.co/500x350?text=Kiwi+Red"
+  }
+]
+
