@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,67 +7,134 @@
 
   <title>Go Green | Produce Catalogue</title>
 
-  <!-- CSS -->
-<link rel="stylesheet" href="./style.css">
+  <meta name="description" content="Explore Go Green Fresh Market product catalogue.">
+
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
 </head>
 
 <body>
 
-  <header>
-    <h2>Go Green</h2>
-    <span>Produce Catalogue</span>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="./index.html" class="brand">
+        <span class="brand-name">Go Green</span>
+        <span class="brand-subtitle">FRESH MARKET</span>
+      </a>
+
+      <span class="header-label">Produce Catalogue</span>
+    </div>
   </header>
 
+  <!-- HERO -->
   <section class="hero">
-    <h1>Explore Our Products</h1>
-    <p>Fresh produce for your everyday needs.</p>
+    <div class="hero-content">
+      <span class="eyebrow">FRESH & QUALITY</span>
 
-    <input
-      class="search"
-      id="search"
-      placeholder="Search product or SKI code..."
-    >
-    
-<select class="category-filter" id="categoryFilter">
-  <option value="all">All Categories</option>
-</select>
+      <h1>Explore Our Products</h1>
 
+      <p>
+        Discover fresh products for your everyday needs.
+      </p>
+
+      <!-- SEARCH -->
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="search"
+          id="search"
+          class="search"
+          placeholder="Search product name or SKI code..."
+          autocomplete="off"
+        >
+      </div>
+
+      <!-- CATEGORY -->
+      <div class="filter-wrapper">
+        <select
+          id="categoryFilter"
+          class="category-filter"
+        >
+          <option value="all">All Categories</option>
+        </select>
+      </div>
+
+    </div>
   </section>
 
-  <main class="products" id="products">
+  <!-- PRODUCTS -->
+  <main class="main-content">
 
-    <article class="product">
-      <img
-        src="https://placehold.co/500x350?text=Product+Image"
-        alt="Kiwi Green"
-      >
-      <div class="info">
-        <h3>Kiwi Green 6pcs</h3>
-        <div class="code">SKI: 1000040000338</div>
-        <div class="price">58,000 Ks</div>
+    <div class="section-heading">
+      <div>
+        <h2>Our Products</h2>
+        <p>Explore our product collection.</p>
       </div>
-    </article>
 
-    <article class="product">
-      <img
-        src="https://placehold.co/500x350?text=Product+Image"
-        alt="Kiwi Red"
-      >
-      <div class="info">
-        <h3>Kiwi Red 6's Box</h3>
-        <div class="code">SKI: 1000040000404</div>
-        <div class="price">33,000 Ks</div>
-      </div>
-    </article>
+      <span id="productCount" class="product-count">
+        0 Products
+      </span>
+    </div>
+
+    <section
+      class="products"
+      id="products"
+      aria-live="polite"
+    >
+      <p class="loading">Loading products...</p>
+    </section>
 
   </main>
 
-  <footer>
-    Go Green Produce Catalogue
-  </footer>
+  <!-- PRODUCT DETAIL MODAL -->
+  <div
+    class="modal"
+    id="productModal"
+    aria-hidden="true"
+  >
 
-  <!-- JavaScript -->
-  <script src="assets/js/app.js"></script>
+    <div class="modal-content">
+
+      <button
+        type="button"
+        class="modal-close"
+        id="closeModal"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+
+      <div class="modal-image-wrapper">
+        <img
+          id="modalImage"
+          src=""
+          alt="Product Image"
+        >
+      </div>
+
+      <div class="modal-info">
+
+        <span class="modal-category" id="modalCategory"></span>
+
+        <h2 id="modalName"></h2>
+
+        <p class="modal-code" id="modalCode"></p>
+
+        <div class="modal-price" id="modalPrice"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>Go Green Fresh Market</p>
+    <span>Your Trusted Fresh Market since 2015</span>
+  </footer>
 
 </body>
 </html>
