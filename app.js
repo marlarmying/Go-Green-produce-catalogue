@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
   let allProducts = [];
 
-  const API_URL = "https://script.google.com/macros/s/AKfycbw6X-guZHvYSbAZHInyVqaZG47DUYMiEBrTZA-mXke05UI81Qw-C5UOk8lD0RJOyFakUw/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbzLKGBWluhemNTMfJYFtb4--0CtKsVFeM4TdDDmmTIgAgH8S9OZoV50d8GL8GQBwEBNFA/exec";
 
   // =========================
   // FORMAT PRICE
