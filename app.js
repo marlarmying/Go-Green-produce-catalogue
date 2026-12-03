@@ -2,6 +2,7 @@
 document.addEventListener("DOMContentLoaded", async function () {
 
   const searchInput = document.getElementById("search");
+  const categoryFilter = document.getElementById("categoryFilter");
   const productsContainer = document.getElementById("products");
 
   let allProducts = [];
@@ -17,14 +18,64 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       allProducts = await response.json();
 
-      displayProducts(allProducts);
+      loadCategories();
+      filterProducts();
 
     } catch (error) {
-      console.error("Error:", error);
-
-      productsContainer.textContent =
-        "Unable to load products. Please try again.";
+      console.error(error);
+      productsContainer.textContent = "Unable to load products.";
     }
+  }
+
+  // Load Categories Automatically
+  function loadCategories() {
+
+    const categories = [
+      ...new Set(
+        allProducts.map(product => product.category).filter(Boolean)
+      )
+    ];
+
+    categories.sort();
+
+    categories.forEach(function (category) {
+
+      const option = document.createElement("option");
+
+      option.value = category;
+      option.textContent = category;
+
+      categoryFilter.appendChild(option);
+
+    });
+  }
+
+  // Filter Products
+  function filterProducts() {
+
+    const keyword = searchInput.value.toLowerCase().trim();
+    const selectedCategory = categoryFilter.value;
+
+    const filteredProducts = allProducts.filter(function (product) {
+
+      const name = (product.name || "").toLowerCase();
+      const ski = String(product.ski || "").toLowerCase();
+      const category = (product.category || "").toLowerCase();
+
+      const matchesSearch =
+        name.includes(keyword) ||
+        ski.includes(keyword) ||
+        category.includes(keyword);
+
+      const matchesCategory =
+        selectedCategory === "all" ||
+        product.category === selectedCategory;
+
+      return matchesSearch && matchesCategory;
+
+    });
+
+    displayProducts(filteredProducts);
   }
 
   // Display Products
@@ -43,8 +94,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       card.className = "product";
 
       const image = document.createElement("img");
-      image.src = product.image;
-      image.alt = product.name;
+      image.src = product.image || "";
+      image.alt = product.name || "Product";
       image.loading = "lazy";
 
       const info = document.createElement("div");
@@ -62,36 +113,19 @@ document.addEventListener("DOMContentLoaded", async function () {
       price.textContent =
         Number(product.price).toLocaleString("en-US") + " Ks";
 
-      info.appendChild(name);
-      info.appendChild(code);
-      info.appendChild(price);
-
-      card.appendChild(image);
-      card.appendChild(info);
+      info.append(name, code, price);
+      card.append(image, info);
 
       productsContainer.appendChild(card);
 
     });
   }
 
-  // Search Products
-  searchInput.addEventListener("input", function () {
+  // Search Event
+  searchInput.addEventListener("input", filterProducts);
 
-    const keyword = searchInput.value.toLowerCase().trim();
-
-    const filteredProducts = allProducts.filter(function (product) {
-
-      return (
-        product.name.toLowerCase().includes(keyword) ||
-        product.ski.toLowerCase().includes(keyword) ||
-        product.category.toLowerCase().includes(keyword)
-      );
-
-    });
-
-    displayProducts(filteredProducts);
-
-  });
+  // Category Event
+  categoryFilter.addEventListener("change", filterProducts);
 
   // Start Application
   loadProducts();
