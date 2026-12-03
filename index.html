@@ -36,24 +36,128 @@
   </header>
 
   <main>
-    <section class="promotion-section" aria-label="Promotions">
-      <div class="promotion-slider" id="promotionSlider">
-        <div class="slider-track" id="sliderTrack">
-          <div class="slide">
-            <img src="./banner-01.jpg" alt="Go Green promotion 1">
-            <img src="./banner-02.jpg" alt="Go Green promotion 2">
-            <img src="./banner-03.jpg" alt="Go Green promotion 3">
-          </div>
-        </div>
-        <button type="button" class="slider-arrow slider-prev" id="prevSlide" aria-label="Previous banner">&#10094;</button>
-        <button type="button" class="slider-arrow slider-next" id="nextSlide" aria-label="Next banner">&#10095;</button>
-        <div class="slider-dots" id="sliderDots" aria-label="Choose promotion banner">
-          <button type="button" class="slider-dot active" data-slide="0" aria-label="Show banner 1"></button>
-          <button type="button" class="slider-dot" data-slide="1" aria-label="Show banner 2"></button>
-          <button type="button" class="slider-dot" data-slide="2" aria-label="Show banner 3"></button>
-        </div>
-      </div>
-    </section>
+
+/* =========================
+   PROMOTION BANNER SLIDER
+========================= */
+
+.promotion-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 25px auto 0;
+  padding: 0 24px;
+}
+
+.promotion-slider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f5f5f5;
+}
+
+.slider-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.55s ease;
+}
+
+.slide {
+  flex: 0 0 100%;
+  width: 100%;
+  aspect-ratio: 900 / 603;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Arrows */
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.9);
+  color: #245b36;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.slider-prev {
+  left: 15px;
+}
+
+.slider-next {
+  right: 15px;
+}
+
+/* Dots */
+.slider-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.25);
+}
+
+.slider-dot {
+  width: 8px;
+  height: 8px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+  cursor: pointer;
+}
+
+.slider-dot.active {
+  width: 20px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .promotion-section {
+    margin-top: 15px;
+    padding: 0 12px;
+  }
+
+  .promotion-slider {
+    border-radius: 9px;
+  }
+
+  .slider-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .slider-prev {
+    left: 7px;
+  }
+
+  .slider-next {
+    right: 7px;
+  }
+
+  .slider-dots {
+    bottom: 7px;
+    gap: 6px;
+    padding: 5px 8px;
+  }
+}
 
     <section class="contact-section" aria-label="Contact Go Green">
       <div class="contact-inner">
