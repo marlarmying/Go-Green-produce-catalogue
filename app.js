@@ -1,42 +1,89 @@
 
-document.addEventListener("DOMContentLoaded", async function () {
+document.addEventListener("DOMContentLoaded", function () {
+
+  // =========================
+  // ELEMENTS
+  // =========================
 
   const searchInput = document.getElementById("search");
   const categoryFilter = document.getElementById("categoryFilter");
   const productsContainer = document.getElementById("products");
+  const productCount = document.getElementById("productCount");
+
+  const modal = document.getElementById("productModal");
+  const closeModal = document.getElementById("closeModal");
+
+  const modalImage = document.getElementById("modalImage");
+  const modalName = document.getElementById("modalName");
+  const modalCode = document.getElementById("modalCode");
+  const modalCategory = document.getElementById("modalCategory");
+  const modalPrice = document.getElementById("modalPrice");
 
   let allProducts = [];
 
-  // Load Product Data
+  // =========================
+  // FORMAT PRICE
+  // =========================
+
+  function formatPrice(price) {
+    return Number(price || 0).toLocaleString("en-US") + " Ks";
+  }
+
+  // =========================
+  // LOAD PRODUCTS
+  // =========================
+
   async function loadProducts() {
+
     try {
+
       const response = await fetch("./products.json");
 
       if (!response.ok) {
         throw new Error("Unable to load products.json");
       }
 
-      allProducts = await response.json();
+      const data = await response.json();
+
+      if (!Array.isArray(data)) {
+        throw new Error("Invalid product data format");
+      }
+
+      allProducts = data;
 
       loadCategories();
       filterProducts();
 
     } catch (error) {
-      console.error(error);
-      productsContainer.textContent = "Unable to load products.";
+
+      console.error("Product Loading Error:", error);
+
+      productsContainer.innerHTML = `
+        <p class="error-message">
+          Unable to load products. Please refresh the page.
+        </p>
+      `;
+
     }
+
   }
 
-  // Load Categories Automatically
+  // =========================
+  // LOAD CATEGORIES
+  // =========================
+
   function loadCategories() {
 
     const categories = [
       ...new Set(
-        allProducts.map(product => product.category).filter(Boolean)
+        allProducts
+          .map(product => product.category)
+          .filter(Boolean)
       )
-    ];
+    ].sort();
 
-    categories.sort();
+    categoryFilter.innerHTML =
+      '<option value="all">All Categories</option>';
 
     categories.forEach(function (category) {
 
@@ -48,19 +95,28 @@ document.addEventListener("DOMContentLoaded", async function () {
       categoryFilter.appendChild(option);
 
     });
+
   }
 
-  // Filter Products
+  // =========================
+  // FILTER PRODUCTS
+  // =========================
+
   function filterProducts() {
 
-    const keyword = searchInput.value.toLowerCase().trim();
+    const keyword = searchInput.value
+      .toLowerCase()
+      .trim();
+
     const selectedCategory = categoryFilter.value;
 
     const filteredProducts = allProducts.filter(function (product) {
 
-      const name = (product.name || "").toLowerCase();
+      const name = String(product.name || "").toLowerCase();
+
       const ski = String(product.ski || "").toLowerCase();
-      const category = (product.category || "").toLowerCase();
+
+      const category = String(product.category || "").toLowerCase();
 
       const matchesSearch =
         name.includes(keyword) ||
@@ -76,15 +132,29 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     displayProducts(filteredProducts);
+
   }
 
-  // Display Products
+  // =========================
+  // DISPLAY PRODUCTS
+  // =========================
+
   function displayProducts(products) {
 
     productsContainer.innerHTML = "";
 
+    productCount.textContent =
+      products.length + (products.length === 1 ? " Product" : " Products");
+
     if (products.length === 0) {
-      productsContainer.textContent = "No Products Found";
+
+      const message = document.createElement("p");
+
+      message.className = "no-products";
+      message.textContent = "No Products Found";
+
+      productsContainer.appendChild(message);
+
       return;
     }
 
@@ -92,42 +162,132 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       const card = document.createElement("article");
       card.className = "product";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", "View " + product.name);
 
       const image = document.createElement("img");
-      image.src = product.image || "";
+
+      image.src = product.image || "https://placehold.co/500x350?text=Go+Green";
       image.alt = product.name || "Product";
       image.loading = "lazy";
+
+      image.onerror = function () {
+        this.src = "https://placehold.co/500x350?text=Image+Unavailable";
+      };
 
       const info = document.createElement("div");
       info.className = "info";
 
       const name = document.createElement("h3");
-      name.textContent = product.name;
+      name.textContent = product.name || "Unnamed Product";
 
       const code = document.createElement("div");
       code.className = "code";
-      code.textContent = "SKI: " + product.ski;
+      code.textContent = "SKI: " + (product.ski || "-");
 
       const price = document.createElement("div");
       price.className = "price";
-      price.textContent =
-        Number(product.price).toLocaleString("en-US") + " Ks";
+      price.textContent = formatPrice(product.price);
 
       info.append(name, code, price);
+
       card.append(image, info);
+
+      card.addEventListener("click", function () {
+        openProductDetail(product);
+      });
+
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openProductDetail(product);
+        }
+      });
 
       productsContainer.appendChild(card);
 
     });
+
   }
 
-  // Search Event
+  // =========================
+  // OPEN PRODUCT DETAIL
+  // =========================
+
+  function openProductDetail(product) {
+
+    modalImage.src =
+      product.image || "https://placehold.co/500x350?text=Go+Green";
+
+    modalImage.alt = product.name || "Product";
+
+    modalImage.onerror = function () {
+      this.src = "https://placehold.co/500x350?text=Image+Unavailable";
+    };
+
+    modalName.textContent = product.name || "Unnamed Product";
+
+    modalCode.textContent = "SKI Code: " + (product.ski || "-");
+
+    modalCategory.textContent = product.category || "Uncategorized";
+
+    modalPrice.textContent = formatPrice(product.price);
+
+    modal.classList.add("active");
+
+    modal.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+
+    closeModal.focus();
+
+  }
+
+  // =========================
+  // CLOSE MODAL
+  // =========================
+
+  function hideModal() {
+
+    modal.classList.remove("active");
+
+    modal.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
+
+  }
+
+  closeModal.addEventListener("click", hideModal);
+
+  modal.addEventListener("click", function (event) {
+
+    if (event.target === modal) {
+      hideModal();
+    }
+
+  });
+
+  document.addEventListener("keydown", function (event) {
+
+    if (event.key === "Escape" && modal.classList.contains("active")) {
+      hideModal();
+    }
+
+  });
+
+  // =========================
+  // EVENT LISTENERS
+  // =========================
+
   searchInput.addEventListener("input", filterProducts);
 
-  // Category Event
   categoryFilter.addEventListener("change", filterProducts);
 
-  // Start Application
+  // =========================
+  // START APPLICATION
+  // =========================
+
   loadProducts();
 
 });
