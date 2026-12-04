@@ -618,3 +618,115 @@ body {
 .promotion-section {
   margin-top: 16px;
 }
+/* =================================
+   GO GREEN FEATURED PRODUCTS
+================================= */
+
+#highlightSection {
+  background-color: #087A20 !important;
+  background-image:
+    radial-gradient(
+      circle at 15% 30%,
+      rgba(255,255,255,0.07) 0 2px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(255,255,255,0.06) 0 2px,
+      transparent 3px
+    ),
+    linear-gradient(135deg, #087A20, #005C18);
+
+  padding: 30px 4% !important;
+  margin: 30px 0 !important;
+  border-radius: 0 !important;
+  color: #ffffff;
+}
+
+/* Section Heading */
+
+#highlightSection h2,
+#highlightSection h3 {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+/* Product Layout */
+
+#highlightProducts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 19%;
+  grid-template-columns: none;
+  gap: 3px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 5px 0 12px;
+}
+
+#highlightProducts::-webkit-scrollbar {
+  display: none;
+}
+
+/* White Product Cards */
+
+#highlightProducts .product {
+  background: #ffffff !important;
+  color: #222222 !important;
+  border: 1px solid #eeeeee;
+  border-radius: 3px !important;
+  overflow: hidden;
+  scroll-snap-align: start;
+  box-shadow: none;
+}
+
+/* Product Image */
+
+#highlightProducts .product img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 12px;
+}
+
+/* Product Information */
+
+#highlightProducts .info {
+  background: #ffffff;
+  padding: 12px;
+}
+
+#highlightProducts .info h3 {
+  color: #222222 !important;
+  font-size: 13px;
+}
+
+#highlightProducts .code {
+  color: #999999;
+}
+
+#highlightProducts .price {
+  color: #27834a;
+  font-weight: 700;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+  #highlightSection {
+    padding: 22px 15px !important;
+  }
+
+  #highlightProducts {
+    grid-auto-columns: 68%;
+    gap: 10px;
+  }
+
+  #highlightProducts .product img {
+    aspect-ratio: 1 / 1;
+  }
+
+}
