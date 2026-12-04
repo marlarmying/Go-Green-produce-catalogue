@@ -20,105 +20,57 @@
     <div class="sticky-search">
       <div class="search-inner">
         <label class="search-wrapper" for="search">
-          <span class="search-icon" aria-hidden="true">⌕</span>
+          <span class="search-icon" aria-hidden="true">🔍</span>
           <input type="search" id="search" class="search"
-            placeholder="Search product name or SKU..." autocomplete="off">
+            placeholder="ပစ္စည်းအမည် ရှာမယ်..." autocomplete="off">
           <button type="button" class="clear-search" id="clearSearch" aria-label="Clear search" hidden>&times;</button>
-        </label>
-        <label class="filter-wrapper" for="categoryFilter">
-          <span class="sr-only">Filter by category</span>
-          <select id="categoryFilter" class="category-filter">
-            <option value="all">All Categories</option>
-          </select>
         </label>
       </div>
     </div>
   </header>
 
   <main>
-<!-- PROMOTION BANNER SLIDER -->
+<!-- PROMOTION BANNER CARDS -->
 <section class="promotion-section" aria-label="Go Green Promotions">
-
   <div class="promotion-slider" id="promotionSlider">
-
     <div class="slider-track" id="sliderTrack">
-
-      <!-- Banner 1 -->
-      <div class="slide">
-        <img
-          src="./banner-01.jpg"
-          alt="Go Green Promotion 1"
-        >
-      </div>
-
-      <!-- Banner 2 -->
-      <div class="slide">
-        <img
-          src="./banner-02.jpg"
-          alt="Go Green Promotion 2"
-        >
-      </div>
-
-      <!-- Banner 3 -->
-      <div class="slide">
-        <img
-          src="./banner-03.jpg"
-          alt="Go Green Promotion 3"
-        >
-      </div>
-
+      <article class="slide">
+        <img src="./banner-01.jpg" alt="Go Green Promotion 1">
+      </article>
+      <article class="slide">
+        <img src="./banner-02.jpg" alt="Go Green Promotion 2">
+      </article>
+      <article class="slide">
+        <img src="./banner-03.jpg" alt="Go Green Promotion 3">
+      </article>
     </div>
-
-    <!-- Previous Button -->
-    <button
-      type="button"
-      class="slider-arrow slider-prev"
-      id="prevSlide"
-      aria-label="Previous Banner"
-    >
-      &#10094;
-    </button>
-
-    <!-- Next Button -->
-    <button
-      type="button"
-      class="slider-arrow slider-next"
-      id="nextSlide"
-      aria-label="Next Banner"
-    >
-      &#10095;
-    </button>
-
-    <!-- Slider Dots -->
+    <button type="button" class="slider-arrow slider-prev" id="prevSlide" aria-label="Previous Banner">&#10094;</button>
+    <button type="button" class="slider-arrow slider-next" id="nextSlide" aria-label="Next Banner">&#10095;</button>
     <div class="slider-dots" id="sliderDots">
-
-      <button
-        type="button"
-        class="slider-dot active"
-        data-slide="0"
-        aria-label="Banner 1"
-      ></button>
-
-      <button
-        type="button"
-        class="slider-dot"
-        data-slide="1"
-        aria-label="Banner 2"
-      ></button>
-
-      <button
-        type="button"
-        class="slider-dot"
-        data-slide="2"
-        aria-label="Banner 3"
-      ></button>
-
+      <button type="button" class="slider-dot active" data-slide="0" aria-label="Banner 1"></button>
+      <button type="button" class="slider-dot" data-slide="1" aria-label="Banner 2"></button>
+      <button type="button" class="slider-dot" data-slide="2" aria-label="Banner 3"></button>
     </div>
-
   </div>
-
 </section>
-<!-- END PROMOTION BANNER -->
+<!-- CATEGORY ICON STRIP -->
+<nav class="category-strip" aria-label="Product categories" id="categoryStrip">
+  <button type="button" class="category-chip active" data-category="all">
+    <span class="category-icon" aria-hidden="true">🛒</span><span>အားလုံး</span>
+  </button>
+  <button type="button" class="category-chip" data-category="Fresh Vegetable">
+    <span class="category-icon" aria-hidden="true">🥬</span><span>ဟင်းသီးဟင်းရွက်</span>
+  </button>
+  <button type="button" class="category-chip" data-category="Grocery">
+    <span class="category-icon" aria-hidden="true">🛍️</span><span>သစ်သီး</span>
+  </button>
+  <button type="button" class="category-chip" data-category="Drinks">
+    <span class="category-icon" aria-hidden="true">🥤</span><span>အချိုရည်</span>
+  </button>
+  <button type="button" class="category-chip" data-category="Other">
+    <span class="category-icon" aria-hidden="true">🧺</span><span>အခြား</span>
+  </button>
+</nav>
     
     <section class="contact-section" aria-label="Contact Go Green">
       <div class="contact-inner">
