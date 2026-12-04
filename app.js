@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", () => {
   // =========================
   // SITE SETTINGS
@@ -6,10 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
     apiUrl: "https://script.google.com/macros/s/AKfycbxhKnvCYr-pN35nHuFVnhh8OgN3v0zf3StE5hbANItEszq5dHlVRHOgfzFTHlr2FbXFaQ/exec",
     slideInterval: 5000,
 
-    // Highlight Products အတွက် SKU ၆ ခု ဖြည့်ရန်
+    // Highlight Products အတွက် SKU ၆ ခု ဖြည့်နိုင်သည်
+    // မဖြည့်ထားလျှင် ပထမဆုံး Product ၆ ခုကို ပြမည်
     highlightSKUs: [],
 
-    // Contact Links ဖြည့်ရန်
     facebookUrl: "",
     tiktokUrl: "",
     phoneNumber: ""
@@ -42,8 +43,15 @@ document.addEventListener("DOMContentLoaded", () => {
   // =========================
   // HELPERS
   // =========================
+
+  // Current Product Data uses "ski" as the SKU field
   const getSKU = product =>
-    String(product.ski ?? product.sku ?? product.SKU ?? "").trim();
+    String(
+      product.ski ??
+      product.sku ??
+      product.SKU ??
+      ""
+    ).trim();
 
   const getName = product =>
     String(
@@ -62,8 +70,30 @@ document.addEventListener("DOMContentLoaded", () => {
       ""
     ).trim();
 
-  const getCategory = product =>
-    String(product.category ?? product.Category ?? "Uncategorized");
+  // =========================
+  // CATEGORY BY SKU PREFIX
+  // =========================
+  function getCategory(product) {
+    const sku = getSKU(product);
+
+    if (sku.startsWith("100004")) {
+      return "Fresh Vegetable";
+    }
+
+    if (sku.startsWith("100005")) {
+      return "Grocery";
+    }
+
+    if (sku.startsWith("100001")) {
+      return "Drinks";
+    }
+
+    if (sku.startsWith("100006")) {
+      return "Other";
+    }
+
+    return "Uncategorized";
+  }
 
   function formatPrice(price) {
     const amount = Number(
@@ -259,16 +289,12 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!categoryFilter) return;
 
     const categories = [
-      ...new Set(
-        allProducts
-          .map(getCategory)
-          .filter(
-            category =>
-              category &&
-              category !== "Uncategorized"
-          )
-      )
-    ].sort();
+      "Fresh Vegetable",
+      "Grocery",
+      "Drinks",
+      "Other",
+      "Uncategorized"
+    ];
 
     categoryFilter.innerHTML =
       '<option value="all">All Categories</option>';
@@ -423,13 +449,22 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter(Boolean)
         .slice(0, 6);
 
-    const selectedProducts = selectedSKUs
-      .map(sku =>
-        allProducts.find(
-          product => getSKU(product) === sku
+    let selectedProducts;
+
+    // If SKUs are selected, show those products
+    if (selectedSKUs.length > 0) {
+      selectedProducts = selectedSKUs
+        .map(sku =>
+          allProducts.find(
+            product => getSKU(product) === sku
+          )
         )
-      )
-      .filter(Boolean);
+        .filter(Boolean);
+
+    } else {
+      // Otherwise show the first 6 products
+      selectedProducts = allProducts.slice(0, 6);
+    }
 
     if (selectedProducts.length === 0) {
       highlightSection.hidden = true;
