@@ -7,19 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const SITE_SETTINGS = {
     apiUrl: "https://script.google.com/macros/s/AKfycbxhKnvCYr-pN35nHuFVnhh8OgN3v0zf3StE5hbANItEszq5dHlVRHOgfzFTHlr2FbXFaQ/exec",
-
     slideInterval: 5000,
-
-    // Highlight Products: Maximum 6 SKUs
-    // Leave empty to show the first 6 products
-
-    highlightSKUs: [],
-
     facebookUrl: "",
     tiktokUrl: "",
     phoneNumber: ""
   };
-
 
   // =========================
   // ELEMENTS
@@ -27,7 +19,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const searchInput = document.getElementById("search");
   const clearSearch = document.getElementById("clearSearch");
-
   const categoryStrip = document.getElementById("categoryStrip");
 
   const productsContainer = document.getElementById("products");
@@ -45,18 +36,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const highlightSection = document.getElementById("highlightSection");
   const highlightProducts = document.getElementById("highlightProducts");
 
-
   // =========================
   // STATE
   // =========================
 
   let allProducts = [];
-
   let selectedCategory = "all";
-
   let currentSlide = 0;
   let slideTimer = null;
-
 
   // =========================
   // PRODUCT HELPERS
@@ -71,7 +58,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ).trim();
   }
 
-
   function getName(product) {
     return String(
       product.name ??
@@ -80,7 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
       "Unnamed Product"
     );
   }
-
 
   function getImage(product) {
     return String(
@@ -92,7 +77,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ).trim();
   }
 
-
   // =========================
   // CATEGORY BY SKU PREFIX
   // =========================
@@ -101,25 +85,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const sku = getSKU(product);
 
-    if (sku.startsWith("100004")) {
-      return "Fresh Vegetable";
-    }
-
-    if (sku.startsWith("100005")) {
-      return "Grocery";
-    }
-
-    if (sku.startsWith("100001")) {
-      return "Drinks";
-    }
-
-    if (sku.startsWith("100006")) {
-      return "Other";
-    }
+    if (sku.startsWith("100004")) return "Fresh Vegetable";
+    if (sku.startsWith("100005")) return "Grocery";
+    if (sku.startsWith("100001")) return "Drinks";
+    if (sku.startsWith("100006")) return "Other";
 
     return "Uncategorized";
   }
-
 
   // =========================
   // PRICE FORMAT
@@ -137,7 +109,6 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-
   // =========================
   // PRODUCT IMAGE
   // =========================
@@ -153,17 +124,14 @@ document.addEventListener("DOMContentLoaded", () => {
     img.loading = "lazy";
 
     img.onerror = () => {
-
       img.onerror = null;
-
       img.src =
         "https://placehold.co/600x420?text=Image+Unavailable";
     };
   }
 
-
   // =========================
-  // CATEGORY ICON FILTER
+  // CATEGORY FILTER
   // =========================
 
   function initCategoryFilter() {
@@ -178,12 +146,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       button.addEventListener("click", () => {
 
-        const category = button.dataset.category || "all";
+        selectedCategory =
+          button.dataset.category || "all";
 
-        // Update selected category
-        selectedCategory = category;
-
-        // Update active button
         categoryButtons.forEach(item => {
 
           const isActive = item === button;
@@ -194,12 +159,11 @@ document.addEventListener("DOMContentLoaded", () => {
             "aria-pressed",
             isActive ? "true" : "false"
           );
+
         });
 
-        // Refresh product list
         filterProducts();
 
-        // Scroll to catalogue
         document.getElementById("catalogue")?.scrollIntoView({
           behavior: "smooth",
           block: "start"
@@ -211,7 +175,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
   // =========================
   // PROMOTION SLIDER
   // =========================
@@ -219,27 +182,18 @@ document.addEventListener("DOMContentLoaded", () => {
   function initSlider() {
 
     const track = document.getElementById("sliderTrack");
-
-    const dotsContainer =
-      document.getElementById("sliderDots");
-
-    const slider =
-      document.getElementById("promotionSlider");
+    const dotsContainer = document.getElementById("sliderDots");
+    const slider = document.getElementById("promotionSlider");
 
     const slides = track
       ? Array.from(track.querySelectorAll(".slide"))
       : [];
 
     const dots = dotsContainer
-      ? Array.from(
-          dotsContainer.querySelectorAll(".slider-dot")
-        )
+      ? Array.from(dotsContainer.querySelectorAll(".slider-dot"))
       : [];
 
     if (!track || slides.length === 0) return;
-
-
-    // Show selected slide
 
     function showSlide(index) {
 
@@ -264,21 +218,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
-    // Stop auto slide
-
     function stopTimer() {
 
       if (slideTimer) {
-
         clearInterval(slideTimer);
-
         slideTimer = null;
       }
+
     }
-
-
-    // Restart auto slide
 
     function restartTimer() {
 
@@ -287,97 +234,54 @@ document.addEventListener("DOMContentLoaded", () => {
       if (slides.length < 2) return;
 
       slideTimer = setInterval(() => {
-
         showSlide(currentSlide + 1);
-
       }, SITE_SETTINGS.slideInterval);
 
     }
 
-
-    // Previous button
-
-    document
-      .getElementById("prevSlide")
+    document.getElementById("prevSlide")
       ?.addEventListener("click", () => {
-
         showSlide(currentSlide - 1);
-
         restartTimer();
-
       });
 
-
-    // Next button
-
-    document
-      .getElementById("nextSlide")
+    document.getElementById("nextSlide")
       ?.addEventListener("click", () => {
-
         showSlide(currentSlide + 1);
-
         restartTimer();
-
       });
-
-
-    // Slider dots
 
     dots.forEach(dot => {
 
       dot.addEventListener("click", () => {
-
         showSlide(Number(dot.dataset.slide || 0));
-
         restartTimer();
-
       });
 
     });
 
-
-    // Pause when mouse enters
-
     slider?.addEventListener("mouseenter", stopTimer);
-
     slider?.addEventListener("mouseleave", restartTimer);
 
-
-    // Mobile swipe
-
     let touchStartX = 0;
-    let touchEndX = 0;
 
     slider?.addEventListener("touchstart", event => {
-
       touchStartX = event.changedTouches[0].screenX;
-
       stopTimer();
-
     }, { passive: true });
-
 
     slider?.addEventListener("touchend", event => {
 
-      touchEndX = event.changedTouches[0].screenX;
-
+      const touchEndX = event.changedTouches[0].screenX;
       const difference = touchStartX - touchEndX;
 
-      const swipeThreshold = 50;
+      if (Math.abs(difference) > 50) {
 
-      if (Math.abs(difference) > swipeThreshold) {
-
-        if (difference > 0) {
-
-          // Swipe left: Next slide
-          showSlide(currentSlide + 1);
-
-        } else {
-
-          // Swipe right: Previous slide
-          showSlide(currentSlide - 1);
-
-        }
+        showSlide(
+          difference > 0
+            ? currentSlide + 1
+            : currentSlide - 1
+        );
 
       }
 
@@ -385,15 +289,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }, { passive: true });
 
-
-    // Start slider
-
     showSlide(0);
-
     restartTimer();
 
   }
-
 
   // =========================
   // CONTACT LINKS
@@ -401,50 +300,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function initContactLinks() {
 
-    const facebook =
-      document.getElementById("facebookLink");
-
-    const tiktok =
-      document.getElementById("tiktokLink");
-
-    const phone =
-      document.getElementById("phoneLink");
-
+    const facebook = document.getElementById("facebookLink");
+    const tiktok = document.getElementById("tiktokLink");
+    const phone = document.getElementById("phoneLink");
 
     if (SITE_SETTINGS.facebookUrl && facebook) {
-
       facebook.href = SITE_SETTINGS.facebookUrl;
-
     } else if (facebook) {
-
       facebook.hidden = true;
-
     }
-
 
     if (SITE_SETTINGS.tiktokUrl && tiktok) {
-
       tiktok.href = SITE_SETTINGS.tiktokUrl;
-
     } else if (tiktok) {
-
       tiktok.hidden = true;
-
     }
-
 
     const phoneDigits =
       SITE_SETTINGS.phoneNumber.replace(/[^\d+]/g, "");
 
-
     if (phoneDigits && phone) {
-
       phone.href = `tel:${phoneDigits}`;
-
     } else if (phone) {
-
       phone.hidden = true;
-
     }
 
   }
@@ -463,62 +341,45 @@ document.addEventListener("DOMContentLoaded", () => {
         { cache: "no-store" }
       );
 
-
       if (!response.ok) {
-
         throw new Error(
           `API request failed: ${response.status}`
         );
-
       }
-
 
       const data = await response.json();
 
-
       if (!Array.isArray(data)) {
-
         throw new Error("Invalid product data format");
-
       }
-
 
       allProducts = data;
 
+      // Load Highlights separately
+      await renderHighlights();
 
-      // Render products
-
-      renderHighlights();
-
+      // Load Main Catalogue
       filterProducts();
-
 
     } catch (error) {
 
       console.error("Product Loading Error:", error);
 
-
       if (productsContainer) {
-
         productsContainer.innerHTML = `
           <p class="error-message">
             Unable to load products. Please refresh the page.
           </p>
         `;
-
       }
 
-
       if (productCount) {
-
         productCount.textContent = "Products unavailable";
-
       }
 
     }
 
   }
-
 
   // =========================
   // FILTER PRODUCTS
@@ -528,54 +389,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!productsContainer) return;
 
-
     const keyword = String(
       searchInput?.value || ""
     ).toLowerCase().trim();
 
-
     const filteredProducts = allProducts.filter(product => {
 
       const name = getName(product).toLowerCase();
-
       const sku = getSKU(product).toLowerCase();
-
       const category = getCategory(product).toLowerCase();
-
-
-      // Search condition
 
       const matchesSearch =
         name.includes(keyword) ||
         sku.includes(keyword) ||
         category.includes(keyword);
 
-
-      // Category condition
-
       const matchesCategory =
         selectedCategory === "all" ||
         getCategory(product) === selectedCategory;
-
 
       return matchesSearch && matchesCategory;
 
     });
 
-
     displayProducts(filteredProducts);
 
-
-    // Clear search button
-
     if (clearSearch) {
-
       clearSearch.hidden = !keyword;
-
     }
 
   }
-
 
   // =========================
   // PRODUCT CARD
@@ -586,9 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const card = document.createElement("article");
 
     card.className = "product";
-
     card.tabIndex = 0;
-
     card.setAttribute("role", "button");
 
     card.setAttribute(
@@ -596,54 +437,32 @@ document.addEventListener("DOMContentLoaded", () => {
       "View " + getName(product)
     );
 
-
     const image = document.createElement("img");
-
     setProductImage(image, product);
 
-
     const info = document.createElement("div");
-
     info.className = "info";
 
-
     const name = document.createElement("h3");
-
     name.textContent = getName(product);
 
-
     const code = document.createElement("div");
-
     code.className = "code";
-
-    code.textContent =
-      "SKU: " + (getSKU(product) || "-");
-
+    code.textContent = "SKU: " + (getSKU(product) || "-");
 
     const price = document.createElement("div");
-
     price.className = "price";
 
     price.textContent = formatPrice(
       product.price ?? product.Price
     );
 
-
     info.append(name, code, price);
-
     card.append(image, info);
 
-
-    // Open product details
-
     card.addEventListener("click", () => {
-
       openProductDetail(product);
-
     });
-
-
-    // Keyboard support
 
     card.addEventListener("keydown", event => {
 
@@ -651,20 +470,15 @@ document.addEventListener("DOMContentLoaded", () => {
         event.key === "Enter" ||
         event.key === " "
       ) {
-
         event.preventDefault();
-
         openProductDetail(product);
-
       }
 
     });
 
-
     return card;
 
   }
-
 
   // =========================
   // DISPLAY PRODUCTS
@@ -673,7 +487,6 @@ document.addEventListener("DOMContentLoaded", () => {
   function displayProducts(products) {
 
     productsContainer.innerHTML = "";
-
 
     if (productCount) {
 
@@ -685,13 +498,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-
     if (products.length === 0) {
 
       const message = document.createElement("p");
 
       message.className = "no-products";
-
       message.textContent = "No Products Found";
 
       productsContainer.appendChild(message);
@@ -699,7 +510,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
 
     }
-
 
     products.forEach(product => {
 
@@ -711,70 +521,204 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
   // =========================
-  // HIGHLIGHT PRODUCTS
+  // DYNAMIC HIGHLIGHT PRODUCTS
   // =========================
 
-  function renderHighlights() {
+  async function renderHighlights() {
 
     if (!highlightSection || !highlightProducts) {
       return;
     }
 
+    try {
 
-    const selectedSKUs =
-      SITE_SETTINGS.highlightSKUs
-        .map(sku => String(sku).trim())
-        .filter(Boolean)
+      const separator =
+        SITE_SETTINGS.apiUrl.includes("?") ? "&" : "?";
+
+      const highlightURL =
+        SITE_SETTINGS.apiUrl +
+        separator +
+        "action=highlights";
+
+      const response = await fetch(highlightURL, {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error(
+          "Highlight API request failed: " + response.status
+        );
+      }
+
+      const highlights = await response.json();
+
+      if (!Array.isArray(highlights)) {
+        throw new Error(
+          highlights.message || "Invalid highlight data format"
+        );
+      }
+
+      highlightProducts.innerHTML = "";
+
+      if (highlights.length === 0) {
+        highlightSection.hidden = true;
+        return;
+      }
+
+      // Sort and show maximum 6 products
+      const selectedHighlights = highlights
+        .slice()
+        .sort((a, b) =>
+          (Number(a.displayOrder) || 999) -
+          (Number(b.displayOrder) || 999)
+        )
         .slice(0, 6);
 
+      highlightSection.hidden = false;
 
-    let selectedProducts;
+      selectedHighlights.forEach(product => {
 
+        const card = document.createElement("article");
 
-    if (selectedSKUs.length > 0) {
+        card.className = "product highlight-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
 
-      selectedProducts = selectedSKUs
-        .map(sku =>
-          allProducts.find(
-            product => getSKU(product) === sku
-          )
-        )
-        .filter(Boolean);
+        card.setAttribute(
+          "aria-label",
+          "View " + getName(product)
+        );
 
-    } else {
+        // Product Image
+        const image = document.createElement("img");
+        setProductImage(image, product);
 
-      selectedProducts = allProducts.slice(0, 6);
+        // Product Information
+        const info = document.createElement("div");
+        info.className = "info";
 
-    }
+        // Promotion Badge
+        const badge = document.createElement("span");
 
+        badge.className = "highlight-badge";
+        badge.textContent = product.badgeText || "Featured";
 
-    if (selectedProducts.length === 0) {
+        const highlightType = String(
+          product.highlightType || "Normal"
+        ).trim().toLowerCase();
 
+        if (highlightType === "discount") {
+          badge.classList.add("discount-badge");
+        }
+
+        if (
+          highlightType === "bogo" ||
+          highlightType === "buy one get one"
+        ) {
+          badge.classList.add("bogo-badge");
+        }
+
+        // Product Name
+        const name = document.createElement("h3");
+        name.textContent = getName(product);
+
+        // SKU
+        const code = document.createElement("div");
+
+        code.className = "code";
+        code.textContent = "SKU: " + (getSKU(product) || "-");
+
+        // Price Area
+        const priceArea = document.createElement("div");
+
+        priceArea.className = "highlight-price";
+
+        const originalPrice = Number(product.originalPrice);
+        const promoPrice = Number(product.promoPrice);
+
+        const hasDiscount =
+          highlightType === "discount" &&
+          Number.isFinite(originalPrice) &&
+          Number.isFinite(promoPrice) &&
+          originalPrice > 0 &&
+          promoPrice >= 0 &&
+          promoPrice < originalPrice;
+
+        if (hasDiscount) {
+
+          const oldPrice = document.createElement("span");
+
+          oldPrice.className = "old-price";
+          oldPrice.textContent = formatPrice(originalPrice);
+
+          const newPrice = document.createElement("span");
+
+          newPrice.className = "new-price";
+          newPrice.textContent = formatPrice(promoPrice);
+
+          priceArea.append(oldPrice, newPrice);
+
+        } else {
+
+          const normalPrice = document.createElement("span");
+
+          normalPrice.className = "new-price";
+
+          normalPrice.textContent = formatPrice(
+            product.price ?? product.Price
+          );
+
+          priceArea.appendChild(normalPrice);
+
+        }
+
+        info.append(badge, name, code, priceArea);
+        card.append(image, info);
+
+        // Open Product Detail
+        function openHighlightDetail() {
+
+          const detailProduct = {
+            ...product,
+            price: hasDiscount
+              ? promoPrice
+              : product.price
+          };
+
+          openProductDetail(detailProduct);
+
+        }
+
+        card.addEventListener("click", openHighlightDetail);
+
+        card.addEventListener("keydown", event => {
+
+          if (
+            event.key === "Enter" ||
+            event.key === " "
+          ) {
+            event.preventDefault();
+            openHighlightDetail();
+          }
+
+        });
+
+        highlightProducts.appendChild(card);
+
+      });
+
+    } catch (error) {
+
+      console.error("Highlight Loading Error:", error);
+
+      highlightProducts.innerHTML = "";
       highlightSection.hidden = true;
 
-      return;
-
     }
 
-
-    highlightSection.hidden = false;
-
-    highlightProducts.innerHTML = "";
-
-
-    selectedProducts.forEach(product => {
-
-      highlightProducts.appendChild(
-        createProductCard(product)
-      );
-
-    });
-
   }
-
-
+  
   // =========================
   // PRODUCT DETAIL MODAL
   // =========================
@@ -783,47 +727,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!modal) return;
 
-
     if (modalImage) {
-
       setProductImage(modalImage, product);
-
     }
-
 
     if (modalName) {
-
       modalName.textContent = getName(product);
-
     }
-
 
     if (modalCode) {
-
       modalCode.textContent =
         "SKU Code: " + (getSKU(product) || "-");
-
     }
-
 
     if (modalCategory) {
-
       modalCategory.textContent = getCategory(product);
-
     }
 
-
     if (modalPrice) {
-
       modalPrice.textContent = formatPrice(
         product.price ?? product.Price
       );
-
     }
 
-
     modal.classList.add("active");
-
     modal.setAttribute("aria-hidden", "false");
 
     document.body.style.overflow = "hidden";
@@ -832,90 +759,67 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-
   function hideModal() {
 
     if (!modal) return;
 
     modal.classList.remove("active");
-
     modal.setAttribute("aria-hidden", "true");
 
     document.body.style.overflow = "";
 
   }
 
-
   // Close button
-
   closeModal?.addEventListener("click", hideModal);
 
-
   // Close when clicking outside
-
   modal?.addEventListener("click", event => {
 
     if (event.target === modal) {
-
       hideModal();
-
     }
 
   });
 
-
   // Close with Escape
-
   document.addEventListener("keydown", event => {
 
     if (
       event.key === "Escape" &&
       modal?.classList.contains("active")
     ) {
-
       hideModal();
-
     }
 
   });
-
 
   // =========================
   // EVENT LISTENERS
   // =========================
 
   // Search
-
   searchInput?.addEventListener("input", filterProducts);
 
-
-  // Clear search
-
+  // Clear Search
   clearSearch?.addEventListener("click", () => {
 
     if (searchInput) {
-
       searchInput.value = "";
-
     }
 
     filterProducts();
-
     searchInput?.focus();
 
   });
-
 
   // =========================
   // INITIALIZE WEBSITE
   // =========================
 
   initCategoryFilter();
-
   initSlider();
-
   initContactLinks();
-
   loadProducts();
 
 });
